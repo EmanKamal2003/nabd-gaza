@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>لوحة تحكم المستشفيات | منصة نبض غزة</title>
+    
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23d32f2f'><path d='M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z'/><path d='M8 13h2.5l1.5-3 2 6 1.5-3H16' stroke='white' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/></svg>">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Tajawal:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.rtl.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    <!-- مكتبة الإشعارات الاحترافية SweetAlert2 -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .dashboard-header .btn,
+        .dashboard-header a.btn {
+            white-space: nowrap;
+            font-size: 0.82rem;
+        }
+    </style>
+</head>
+<body class="bg-light">
+
+    <!-- Header -->
+    <header class="sticky-top bg-white shadow-sm dashboard-header">
+        <nav class="navbar navbar-expand-lg navbar-light py-2">
+            <div class="container d-flex flex-wrap justify-content-between align-items-center gap-2">
+                <a class="navbar-brand d-flex align-items-center gap-2 m-0" href="index.html?splash=1" onclick="goHomeWithSplash(event)" title="العودة إلى الصفحة الرئيسية">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="var(--primary-red)"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>
+                    <span class="fw-bold fs-5 text-dark">نَبْض <span class="text-primary-red">غزة</span> <small class="text-muted fw-normal" style="font-size: 0.78rem;">(بوابة المستشفيات)</small></span>
+                </a>
+
+                <div class="d-flex align-items-center flex-wrap gap-2">
+                    <a href="index.html" class="btn btn-outline-secondary btn-sm rounded-pill px-3 fw-bold">
+                        <i class="fa-solid fa-house me-1"></i> الرئيسية
+                    </a>
+
+                    <!-- زر الإشعارات الفورية الواردة للمستشفى -->
+                    <button type="button" class="position-relative btn btn-outline-secondary btn-sm rounded-circle d-flex align-items-center justify-content-center" style="width: 34px; height: 34px;" onclick="showHospitalNotifications()" title="إشعارات المتبرعين">
+                        <i class="fa-solid fa-bell"></i>
+                        <span id="hospital-badge-count" class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" style="display: none;">0</span>
+                    </button>
+
+                    <!-- زر تعديل بيانات المستشفى -->
+                    <button type="button" class="btn btn-outline-dark btn-sm rounded-pill px-3 fw-bold" data-bs-toggle="modal" data-bs-target="#editHospitalModal">
+                        <i class="fa-solid fa-hospital-user me-1"></i> تعديل البيانات
+                    </button>
+
+                    <!-- زر عرض رسائل الزوار (اتصل بنا) -->
+                    <a href="admin-messages.html" class="btn btn-outline-primary btn-sm rounded-pill px-3 fw-bold">
+                        <i class="fa-solid fa-envelope-open-text me-1"></i> الرسائل
+                    </a>
+
+                    <!-- زر إضافة طلب دم عاجل -->
+                    <button type="button" class="btn btn-danger btn-sm rounded-pill px-3 fw-bold" data-bs-toggle="modal" data-bs-target="#addRequestModal">
+                        <i class="fa-solid fa-plus me-1"></i> طلب دم جديد
+                    </button>
+
+                    <!-- زر تسجيل الخروج -->
+                    <button type="button" onclick="logoutUser()" class="btn btn-outline-danger btn-sm rounded-pill px-3 fw-bold">
+                        <i class="fa-solid fa-right-from-bracket me-1"></i> خروج
+                    </button>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <!-- Main Content -->
+    <main class="container py-5">
+        
+        <!-- Hospital Welcome Banner -->
+        <div class="bg-white p-4 rounded-4 shadow-sm border mb-4 d-flex justify-content-between align-items-center flex-wrap gap-3">
+            <div class="d-flex align-items-center gap-3">
+                <div class="bg-light-red p-3 rounded-circle text-primary-red fs-3 d-flex align-items-center justify-content-center" style="width: 70px; height: 70px;">
+                    <i class="fa-solid fa-hospital"></i>
+                </div>
+                <div>
+                    <h3 class="fw-bold text-dark mb-1" id="hospital-name-display">لوحة تحكم المستشفى</h3>
+                    <p class="text-muted small mb-0"><i class="fa-solid fa-location-dot text-primary-red me-1"></i> بنك الدم والطوارئ - قطاع غزة</p>
+                </div>
+            </div>
+            <div>
+                <span class="badge bg-success p-2 px-3 rounded-pill">حساب مستشفى معتمد</span>
+            </div>
+        </div>
+
+        <!-- Statistics Row -->
+        <div class="row g-4 mb-5">
+            <div class="col-md-4">
+                <div class="bg-white p-4 rounded-4 shadow-sm border text-center">
+                    <h2 class="fw-bold text-primary-red mb-1" id="stat-active-requests">0</h2>
+                    <p class="text-muted small mb-0">طلبات نشطة حالياً</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="bg-white p-4 rounded-4 shadow-sm border text-center">
+                    <h2 class="fw-bold text-success mb-1" id="stat-responses">0</h2>
+                    <p class="text-muted small mb-0">متبرع استجيب للطلبات</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="bg-white p-4 rounded-4 shadow-sm border text-center">
+                    <h2 class="fw-bold text-dark mb-1" id="stat-total-units">0</h2>
+                    <p class="text-muted small mb-0">إجمالي الوحدات المطلوبة</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Active Requests Managed by Hospital -->
+        <div class="mb-4">
+            <h4 class="fw-bold text-dark mb-3">طلبات الدم النشطة الصادرة عن المستشفى</h4>
+            <div class="row g-4" id="hospital-requests-container">
+                <!-- يتم تعبئة الطلبات ديناميكياً من السيرفر -->
+            </div>
+        </div>
+    </main>
+
+    <!-- MODAL: ADD BLOOD REQUEST -->
+    <div class="modal fade" id="addRequestModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 rounded-4 shadow-lg">
+                <div class="modal-header border-0 bg-light p-3">
+                    <h5 class="modal-title fw-bold"><i class="fa-solid fa-plus-circle me-2 text-primary-red"></i> إضافة طلب دم عاجل جديد</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <form id="addHospitalRequestForm" onsubmit="addNewBloodRequest(event)">
+                        <div class="row g-3 mb-3">
+                            <div class="col-6">
+                                <label class="form-label fw-bold small">فصيلة الدم المطلوبة</label>
+                                <select class="form-select p-3" id="req-blood-type" name="blood_type" dir="ltr">
+                                    <option value="O+">O+</option>
+                                    <option value="O-">O-</option>
+                                    <option value="A+">A+</option>
+                                    <option value="A-">A-</option>
+                                    <option value="B+">B+</option>
+                                    <option value="B-">B-</option>
+                                    <option value="AB+">AB+</option>
+                                    <option value="AB-">AB-</option>
+                                </select>
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label fw-bold small">عدد الوحدات</label>
+                                <input type="number" class="form-control p-3" id="req-units" name="units" min="1" max="10" value="2" required>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-bold small">مستوى الإلحاح</label>
+                            <select class="form-select p-3" id="req-urgency" name="urgency">
+                                <option value="حرج جداً">حرج جداً (طوارئ فوري)</option>
+                                <option value="عاجل">عاجل</option>
+                                <option value="عادي">عادي</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-bold small">اسم المستشفى</label>
+                            <input type="text" class="form-control p-3" id="req-hospital-name" name="hospital_name" value="مستشفى ناصر العام" required>
+                        </div>
+                        <button type="submit" class="btn btn-danger w-100 py-3 fw-bold">نشر الطلب وإرسال التنبيهات فوراً</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: EDIT HOSPITAL PROFILE -->
+    <div class="modal fade" id="editHospitalModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 rounded-4 shadow-lg">
+                <div class="modal-header border-0 bg-light p-3">
+                    <h5 class="modal-title fw-bold"><i class="fa-solid fa-hospital-user me-2 text-primary-red"></i> تعديل بيانات المستشفى والمنطقة</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <form onsubmit="saveHospitalChanges(event)">
+                        <div class="mb-3">
+                            <label class="form-label fw-bold small">اسم المستشفى</label>
+                            <input type="text" class="form-control p-3" id="edit-hospital-name" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-bold small">رقم الهاتف / الطوارئ</label>
+                            <input type="tel" class="form-control p-3" id="edit-hospital-phone" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-bold small">المحافظة / المنطقة</label>
+                            <select class="form-select p-3" id="edit-hospital-region">
+                                <option>خان يونس</option>
+                                <option>مدينة غزة</option>
+                                <option>شمال غزة</option>
+                                <option>الوسطى</option>
+                                <option>رفح</option>
+                            </select>
+                        </div>
+                        <button type="submit" class="btn btn-danger w-100 py-3 fw-bold">حفظ التعديلات</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-dark text-white py-4 text-center mt-5">
+        <small class="text-white-50">جميع الحقوق محفوظة © 2026 منصة نبض غزة.</small>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="script.js"></script>
+    <script>
+        const DISMISSED_NOTIFS_KEY = 'nabd_dismissed_notifs_count';
+
+        function goHomeWithSplash(event) {
+            if (event) event.preventDefault();
+            sessionStorage.setItem('showSplash', '1');
+            window.location.href = 'index.html?splash=1';
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            fetchHospitalDashboardData();
+            checkHospitalNotifications();
+            fetchHospitalProfileInfo();
+            setInterval(() => {
+                fetchHospitalDashboardData();
+                checkHospitalNotifications();
+            }, 10000);
+        });
+
+        function hideNotificationBadge() {
+            const badge = document.getElementById('hospital-badge-count');
+            if (badge) {
+                badge.style.setProperty('display', 'none', 'important');
+                badge.innerText = '0';
+            }
+        }
+
+        function fetchHospitalProfileInfo() {
+            fetch('../backend/get_hospital_info.php', { credentials: 'same-origin' })
+                .then(res => res.json())
+                .then(data => {
+                    if (data.status === 'success') {
+                        const user = data.user;
+                        if (document.getElementById('edit-hospital-name')) {
+                            document.getElementById('edit-hospital-name').value = user.name;
+                            document.getElementById('edit-hospital-phone').value = user.phone;
+                            document.getElementById('edit-hospital-region').value = user.region;
+                        }
+                    }
+                })
+                .catch(err => console.error('خطأ في جلب بيانات المستشفى:', err));
+        }
+
+        function saveHospitalChanges(event) {
+            event.preventDefault();
+
+            const formData = new URLSearchParams();
+            formData.append('hospital_name', document.getElementById('edit-hospital-name').value);
+            formData.append('phone', document.getElementById('edit-hospital-phone').value);
+            formData.append('region', document.getElementById('edit-hospital-region').value);
+
+            fetch('../backend/update_hospital_profile.php', {
+                method: 'POST',
+                credentials: 'same-origin',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded'
+                },
+                body: formData.toString()
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.status === 'success') {
+                    const modalEl = document.getElementById('editHospitalModal');
+                    const modal = bootstrap.Modal.getInstance(modalEl);
+                    modal.hide();
+
+                    Swal.fire({
+                        icon: 'success',
+                        title: 'تم التحديث بنجاح!',
+                        text: 'تم تعديل بيانات المستشفى والمنطقة في قاعدة البيانات بدقة.',
+                        confirmButtonText: 'حسناً',
+                        confirmButtonColor: '#d32f2f'
+                    }).then(() => {
+                        location.reload();
+                    });
+                } else {
+                    Swal.fire('خطأ', data.message, 'error');
+                }
+            })
+            .catch(err => console.error('خطأ:', err));
+        }
+
+        function fetchHospitalDashboardData() {
+            fetch('../backend/get_hospital_dashboard.php', { credentials: 'same-origin' })
+                .then(res => res.json())
+                .then(data => {
+                    if (data.status === 'success') {
+                        document.getElementById('hospital-name-display').innerText = data.hospital.hospital_name;
+                        document.getElementById('req-hospital-name').value = data.hospital.hospital_name;
+                        
+                        document.getElementById('stat-active-requests').innerText = data.stats.active_requests;
+                        document.getElementById('stat-responses').innerText = data.stats.total_responses;
+                        document.getElementById('stat-total-units').innerText = data.stats.total_units;
+
+                        const container = document.getElementById('hospital-requests-container');
+                        container.innerHTML = '';
+
+                        if (data.requests.length === 0) {
+                            container.innerHTML = '<div class="col-12 text-center text-muted py-4"><p>لا توجد طلبات دم نشطة حالياً.</p></div>';
+                            return;
+                        }
+
+                        data.requests.forEach(req => {
+                            container.innerHTML += `
+                                <div class="col-md-6 col-lg-4">
+                                    <div class="blood-card p-4 bg-white rounded-4 shadow-sm border position-relative">
+                                        <div class="d-flex justify-content-between align-items-center mb-3">
+                                            <span class="badge bg-danger rounded-pill px-3 py-2">${req.urgency_level}</span>
+                                            <div class="blood-badge text-danger fw-bold fs-5 d-flex align-items-center justify-content-center" style="width: 52px; height: 52px; border-radius: 50%;"><span dir="ltr">${req.blood_type}</span></div>
+                                        </div>
+                                        <p class="text-muted mb-1"><i class="fa-solid fa-droplet text-primary-red me-2"></i> الوحدات المطلوبة: <strong>${req.units_required} وحدات</strong></p>
+                                        <p class="text-muted mb-3"><i class="fa-solid fa-calendar-days text-primary-red me-2"></i> ${req.created_at}</p>
+                                        <hr>
+                                        <div class="d-flex gap-2">
+                                            <button class="btn btn-outline-danger btn-sm w-50 fw-bold" onclick="deleteRequest(${req.id})">حذف الطلب</button>
+                                            <button class="btn btn-outline-dark btn-sm w-50 fw-bold" onclick="viewDonors(${req.id})">المتبرعون (${req.responses_count || 0})</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            `;
+                        });
+                    }
+                })
+                .catch(err => console.error('خطأ في جلب بيانات اللوحة:', err));
+        }
+
+        function addNewBloodRequest(event) {
+            event.preventDefault();
+            
+            const formData = new FormData(document.getElementById('addHospitalRequestForm'));
+
+            fetch('../backend/create_request.php', {
+                method: 'POST',
+                credentials: 'same-origin',
+                body: formData
+            })
+            .then(res => res.json())
+            .then(data => {
+                const modalEl = document.getElementById('addRequestModal');
+                const modal = bootstrap.Modal.getInstance(modalEl);
+                modal.hide();
+
+                if (data.status === 'success') {
+                    Swal.fire({
+                        icon: 'success',
+                        title: 'تم نشر الطلب بنجاح!',
+                        text: data.message || 'تم نشر طلب الدم بنجاح.',
+                        confirmButtonColor: '#d32f2f'
+                    });
+                    document.getElementById('addHospitalRequestForm').reset();
+                    fetchHospitalDashboardData();
+                } else {
+                    Swal.fire('خطأ', data.message || 'فشل نشر الطلب', 'error');
+                }
+            })
+            .catch(err => {
+                console.error(err);
+                Swal.fire('خطأ', 'حدث خطأ في الاتصال بالخادم.', 'error');
+            });
+        }
+
+        function deleteRequest(id) {
+            Swal.fire({
+                title: 'هل أنت متأكد من حذف هذا الطلب؟',
+                text: "لن يمكنك التراجع عن هذا الإجراء بعد الحذف!",
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#d32f2f',
+                cancelButtonColor: '#6c757d',
+                confirmButtonText: 'نعم، قم بالحذف',
+                cancelButtonText: 'إلغاء'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    const formData = new FormData();
+                    formData.append('request_id', id);
+
+                    fetch('../backend/delete_request.php', {
+                        method: 'POST',
+                        credentials: 'same-origin',
+                        body: formData
+                    })
+                    .then(res => res.json())
+                    .then(data => {
+                        if (data.status === 'success') {
+                            Swal.fire('تم الحذف!', 'تم حذف طلب الدم بنجاح.', 'success');
+                            fetchHospitalDashboardData();
+                        } else {
+                            Swal.fire('خطأ', data.message, 'error');
+                        }
+                    });
+                }
+            });
+        }
+
+        function viewDonors(requestId) {
+            fetch(`../backend/get_request_donors.php?request_id=${requestId}`, { credentials: 'same-origin' })
+                .then(res => res.json())
+                .then(data => {
+                    if (data.status === 'success') {
+                        if (data.donors.length === 0) {
+                            Swal.fire('المتبرعون المستجيبون', 'لا توجد استجابات مسجلة لهذا الطلب حتى الآن.', 'info');
+                            return;
+                        }
+
+                        let donorsHtml = '<ul class="list-group text-end">';
+                        data.donors.forEach(donor => {
+                            let cleanPhone = (donor.phone || '').replace(/^0/, '970');
+                            let waMsg = encodeURIComponent(`السلام عليكم ${donor.fullname}، معك بنك الدم في المستشفى. نشكر استجابتك العاجلة للتبرع بفصيلة (${donor.blood_type})، متى يناسبك الحضور للمستشفى؟`);
+
+                            donorsHtml += `<li class="list-group-item d-flex justify-content-between align-items-center flex-wrap gap-2">
+                                <div>
+                                    <strong>${donor.fullname}</strong><br>
+                                    <small class="text-muted"><i class="fa-solid fa-phone"></i> ${donor.phone} | الفصيلة: <span class="badge bg-danger" dir="ltr">${donor.blood_type}</span></small>
+                                </div>
+                                <div class="d-flex gap-1">
+                                    <a href="tel:${donor.phone}" class="btn btn-sm btn-primary fw-bold"><i class="fa-solid fa-phone"></i> اتصال</a>
+                                    <a href="https://wa.me/${cleanPhone}?text=${waMsg}" target="_blank" class="btn btn-sm btn-success fw-bold"><i class="fa-brands fa-whatsapp"></i> واتساب</a>
+                                </div>
+                            </li>`;
+                        });
+                        donorsHtml += '</ul>';
+
+                        Swal.fire({
+                            title: 'المتبرعون المستجيبون للتبرع',
+                            html: donorsHtml,
+                            width: '600px',
+                            confirmButtonText: 'إغلاق',
+                            confirmButtonColor: '#d32f2f'
+                        });
+                    } else {
+                        Swal.fire('تنبيه', data.message || 'تعذر جلب البيانات', 'error');
+                    }
+                })
+                .catch(err => {
+                    console.error(err);
+                    Swal.fire('خطأ', 'حدث خطأ في الاتصال بالسيرفر', 'error');
+                });
+        }
+
+        function checkHospitalNotifications() {
+            fetch('../backend/get_hospital_notifications.php', { credentials: 'same-origin' })
+                .then(res => res.json())
+                .then(data => {
+                    if (data.status === 'success') {
+                        const badge = document.getElementById('hospital-badge-count');
+                        if (!badge) return;
+
+                        const total = Array.isArray(data.notifications) ? data.notifications.length : 0;
+                        const dismissedCount = Number(sessionStorage.getItem(DISMISSED_NOTIFS_KEY) || '0');
+
+                        if (total > 0 && total > dismissedCount) {
+                            badge.style.setProperty('display', 'inline-block', 'important');
+                            badge.innerText = total;
+                        } else {
+                            hideNotificationBadge();
+                        }
+                    }
+                })
+                .catch(err => console.error('خطأ في فحص الإشعارات:', err));
+        }
+
+        function showHospitalNotifications() {
+            fetch('../backend/get_hospital_notifications.php', { credentials: 'same-origin' })
+                .then(res => res.json())
+                .then(data => {
+                    if (data.status === 'success') {
+                        const notifs = Array.isArray(data.notifications) ? data.notifications : [];
+                        if (notifs.length === 0) {
+                            hideNotificationBadge();
+                            Swal.fire('الإشعارات', 'لا توجد إشعارات جديدة حالياً.', 'info');
+                            return;
+                        }
+
+                        let notifsHtml = '<div class="list-group text-end">';
+                        notifs.forEach(n => {
+                            let cleanPhone = (n.donor_phone || '').replace(/^0/, '970');
+                            let waMsg = encodeURIComponent(`السلام عليكم ${n.donor_name}، معك بنك الدم في المستشفى. نشكر استجابتك العاجلة للتبرع بفصيلة (${n.blood_type})، متى يناسبك الحضور للمستشفى؟`);
+
+                            notifsHtml += `<div class="list-group-item list-group-item-action mb-2 rounded border d-flex justify-content-between align-items-center flex-wrap gap-2">
+                                <div>
+                                    <h6 class="fw-bold text-danger mb-1"><i class="fa-solid fa-bell"></i> استجابة جديدة لفصيلة (<span dir="ltr">${n.blood_type}</span>)</h6>
+                                    <p class="mb-1 small">المتبرع: <strong>${n.donor_name}</strong> (${n.donor_phone})</p>
+                                    <small class="text-muted">${n.created_at}</small>
+                                </div>
+                                <div class="d-flex gap-1">
+                                    <a href="tel:${n.donor_phone}" class="btn btn-sm btn-primary fw-bold"><i class="fa-solid fa-phone"></i> اتصال</a>
+                                    <a href="https://wa.me/${cleanPhone}?text=${waMsg}" target="_blank" class="btn btn-sm btn-success fw-bold"><i class="fa-brands fa-whatsapp"></i> واتساب</a>
+                                </div>
+                            </div>`;
+                        });
+                        notifsHtml += '</div>';
+
+                        Swal.fire({
+                            title: 'إشعارات المتبرعين الجدد',
+                            html: notifsHtml,
+                            width: '650px',
+                            confirmButtonText: 'تم الاطلاع',
+                            confirmButtonColor: '#d32f2f'
+                        }).then((result) => {
+                            if (result.isConfirmed) {
+                                sessionStorage.setItem(DISMISSED_NOTIFS_KEY, String(notifs.length));
+                                hideNotificationBadge();
+                            }
+                        });
+                    }
+                });
+        }
+
+        function logoutUser() {
+            fetch('../backend/logout.php', { credentials: 'same-origin' })
+                .catch(() => {})
+                .finally(() => {
+                    localStorage.removeItem('nabd_user_role');
+                    window.location.href = 'index.html';
+                });
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>الرئيسية | منصة نبض غزة</title>
+    
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23d32f2f'><path d='M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z'/><path d='M8 13h2.5l1.5-3 2 6 1.5-3H16' stroke='white' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/></svg>">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Almarai:wght@300;400;700;800&family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.rtl.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+    <style>
+        body, h1, h2, h3, h4, h5, h6, p, span, a, button, input, select, textarea {
+            font-family: 'Almarai', 'Cairo', sans-serif !important;
+        }
+        #splash-screen.splash-hidden {
+            display: none !important;
+            visibility: hidden !important;
+            opacity: 0 !important;
+        }
+    </style>
+    <script>
+        const urlParamsForSplash = new URLSearchParams(window.location.search);
+        const forceSplashFromParam = urlParamsForSplash.get('splash') === '1' || sessionStorage.getItem('showSplash') === '1';
+        if (!forceSplashFromParam && sessionStorage.getItem('nabd_splash_shown') === 'true') {
+            document.documentElement.classList.add('hide-splash-initial');
+        }
+    </script>
+    <style>
+        html.hide-splash-initial #splash-screen {
+            display: none !important;
+            visibility: hidden !important;
+            opacity: 0 !important;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Splash Screen -->
+    <div id="splash-screen">
+        <div class="text-center">
+            <svg class="pulse-logo" xmlns="http://www.w3.org/2000/svg" width="90" height="90" viewBox="0 0 24 24" fill="#ffffff">
+                <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/>
+                <path d="M8 13h2.5l1.5-3 2 6 1.5-3H16" stroke="#d32f2f" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <h1 class="fw-bold mt-3 mb-1 text-white display-5">نَبْض</h1>
+            <p class="text-light fs-6">شريان الحياة في غزة</p>
+            <div class="spinner-border text-light mt-3 spinner-border-sm" role="status"></div>
+        </div>
+    </div>
+
+    <!-- Header / Navbar -->
+    <header class="sticky-top">
+        <nav class="navbar navbar-expand-lg navbar-light py-3">
+            <div class="container">
+                <a class="navbar-brand d-flex align-items-center gap-2" href="#" onclick="triggerSplash(event)">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="var(--primary-red)">
+                        <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/>
+                    </svg>
+                    <span class="fw-bold fs-4 text-dark">نَبْض <span class="text-primary-red">غزة</span></span>
+                </a>
+                
+                <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                
+                <div class="collapse navbar-collapse" id="navbarNav">
+                    <ul class="navbar-nav mx-auto mb-2 mb-lg-0">
+                        <li class="nav-item"><a class="nav-link active" href="index.html">الرئيسية</a></li>
+                        <li class="nav-item"><a class="nav-link" href="about.html">عن نبض</a></li>
+                        <li class="nav-item"><a class="nav-link" href="awareness.html">توعية</a></li>
+                        <li class="nav-item"><a class="nav-link" href="requests.html">طلبات الدم</a></li>
+                        <li class="nav-item"><a class="nav-link" href="faq.html">الأسئلة الشائعة</a></li>
+                        <li class="nav-item"><a class="nav-link" href="contact.html">اتصل بنا</a></li>
+                    </ul>
+                    
+                    <div id="navbar-auth-buttons" class="d-flex gap-2 align-items-center mt-3 mt-lg-0">
+                        <button class="btn btn-outline-dark rounded-pill px-3 fw-bold auth-nav-btn" data-bs-toggle="modal" data-bs-target="#authModal" onclick="switchAuthTab('login')">تسجيل الدخول</button>
+                        <button class="btn btn-nabd rounded-pill px-3 auth-nav-btn" data-bs-toggle="modal" data-bs-target="#authModal" onclick="switchAuthTab('register')">إنشاء حساب</button>
+                    </div>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <!-- Hero Section -->
+    <div class="hero-section text-center text-lg-start mb-5">
+        <div class="container">
+            <div class="row align-items-center g-5">
+                <div class="col-lg-6">
+                    <h1 class="hero-title mb-3">تبرعك بالدم يساند شريان الحياة في <span class="text-primary-red">غزة</span></h1>
+                    <p class="fs-5 text-muted mb-4 lead">
+                        المنصة الرقمية المباشرة لربط متبرعي الدم بالمستشفيات والجرحى والمرضى في كافة محافظات غزة بسرعة وكفاءة عالية.
+                    </p>
+                    <div class="d-flex flex-wrap gap-3 justify-content-center justify-content-lg-start">
+                        <a href="requests.html" class="btn btn-nabd btn-lg">
+                            <i class="fa-solid fa-hand-holding-droplet me-2"></i> تبرع الآن لإنقاذ حالة
+                        </a>
+                        <button class="btn btn-nabd-outline btn-lg" data-bs-toggle="modal" data-bs-target="#requestBloodModal">
+                            <i class="fa-solid fa-square-plus me-2"></i> طلب دم عاجل
+                        </button>
+                    </div>
+                </div>
+                <div class="col-lg-6 text-center">
+                    <div class="position-relative">
+                        <img src="https://images.unsplash.com/photo-1584515979956-d9f6e5d09982?auto=format&fit=crop&w=900&q=80" alt="التبرع بالدم غزة" class="img-fluid rounded-4 shadow-lg border border-4 border-white">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Stats Section -->
+    <div class="container mb-5 pb-4">
+        <div class="row g-4 text-center">
+            <div class="col-6 col-md-3">
+                <div class="stat-card">
+                    <i class="fa-solid fa-users text-primary-red fs-1 mb-2"></i>
+                    <h2 class="fw-bold text-dark counter" data-target="4850">0</h2>
+                    <p class="text-muted fw-bold mb-0">متبرع مسجل</p>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="stat-card">
+                    <i class="fa-solid fa-check-to-slot text-primary-red fs-1 mb-2"></i>
+                    <h2 class="fw-bold text-dark counter" data-target="3290">0</h2>
+                    <p class="text-muted fw-bold mb-0">عملية تبرع ناجحة</p>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="stat-card">
+                    <i class="fa-solid fa-hospital text-primary-red fs-1 mb-2"></i>
+                    <h2 class="fw-bold text-dark counter" data-target="14">0</h2>
+                    <p class="text-muted fw-bold mb-0">مستشفى ومركز طبي</p>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="stat-card">
+                    <i class="fa-solid fa-heart-circle-check text-primary-red fs-1 mb-2"></i>
+                    <h2 class="fw-bold text-dark counter" data-target="2740">0</h2>
+                    <p class="text-muted fw-bold mb-0">حالة تم إنقاذها</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Stories & Impact Section (قصص وأثر) -->
+    <section class="py-5 bg-light border-top">
+        <div class="container">
+            <div class="text-center mb-5">
+                <span class="d-inline-block text-primary-red fw-bold mb-2 fs-6">تجارب حقيقية</span>
+                <h2 class="fw-bold text-dark">قصص وأثر</h2>
+                <p class="text-muted">شهادات حية من أبطال العطاء والكوادر الطبية حول أثر منصة نبض غزة في إنقاذ الأرواح</p>
+            </div>
+
+            <div class="row g-4">
+                <!-- جهة اليمين: رأي المتبرع -->
+                <div class="col-md-6">
+                    <div class="bg-white p-4 rounded-4 shadow-sm border h-100 position-relative">
+                        <i class="fa-solid fa-quote-left text-primary-red opacity-25 fs-1 position-absolute top-0 end-0 m-4"></i>
+                        <div class="d-flex align-items-center gap-3 mb-3">
+                            <div class="rounded-circle bg-danger text-white d-flex align-items-center justify-content-center shadow-sm" style="width: 70px; height: 70px; font-size: 28px;">
+                                <i class="fa-solid fa-user-heart"></i>
+                            </div>
+                            <div>
+                                <h5 class="fw-bold text-dark mb-1">أحمد محمود المصري</h5>
+                                <span class="badge bg-danger rounded-pill px-3">متبرع بالدم (فصيلة <span dir="ltr">O-</span>)</span>
+                            </div>
+                        </div>
+                        <p class="text-muted lh-lg mb-0">
+                            "تجربتي مع منصة نبض غزة كانت استثنائية؛ وصلني إشعار بحاجة عاجلة لفصيلتي في مستشفى ناصر، وبضغطة زر واحدة تم التواصل معي وتحديد الموعد خلال دقائق. شعور لا يوصف أن تكون سبباً في إنقاذ حياة إنسان بهذه السرعة والسهولة."
+                        </p>
+                    </div>
+                </div>
+
+                <!-- جهة اليسار: رأي الطبيب -->
+                <div class="col-md-6">
+                    <div class="bg-white p-4 rounded-4 shadow-sm border h-100 position-relative">
+                        <i class="fa-solid fa-quote-left text-primary-red opacity-25 fs-1 position-absolute top-0 end-0 m-4"></i>
+                        <div class="d-flex align-items-center gap-3 mb-3">
+                            <div class="rounded-circle bg-dark text-white d-flex align-items-center justify-content-center shadow-sm" style="width: 70px; height: 70px; font-size: 28px;">
+                                <i class="fa-solid fa-user-doctor"></i>
+                            </div>
+                            <div>
+                                <h5 class="fw-bold text-dark mb-1">د. سامي عبد الله النجار</h5>
+                                <span class="badge bg-dark rounded-pill px-3">أخصائي طوارئ وبنك الدم - مستشفى ناصر</span>
+                            </div>
+                        </div>
+                        <p class="text-muted lh-lg mb-0">
+                            "منصة نبض غزة أحدثت نقلة نوعية في إدارة أزمات نقص وحدات الدم داخل أقسام الطوارئ بمستشفى ناصر. بدلاً من البحث العشوائي، أصبحنا نصل للمتبرعين المطابقين في نفس المنطقة ونتواصل معهم فوراً في اللحظات الحرجة."
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <div class="row g-4 mb-4">
+                <div class="col-lg-4">
+                    <a class="d-flex align-items-center gap-2 text-decoration-none mb-3" href="#" onclick="triggerSplash(event)">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="30" height="30" viewBox="0 0 24 24" fill="var(--primary-red)">
+                            <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/>
+                        </svg>
+                        <span class="fw-bold fs-4 text-white">نَبْض <span class="text-primary-red">غزة</span></span>
+                    </a>
+                    <p class="footer-text mb-0">منصة إنسانية تقنية مخصصة للتبرع بالدم وربط المتبرعين في غزة بالحالات الطارئة والمستشفيات لإنقاذ الحياة.</p>
+                </div>
+                <div class="col-6 col-lg-2">
+                    <h6 class="fw-bold mb-3">روابط سريعة</h6>
+                    <ul class="list-unstyled d-flex flex-column gap-2 small">
+                        <li><a href="index.html">الرئيسية</a></li>
+                        <li><a href="about.html">عن نبض</a></li>
+                        <li><a href="awareness.html">توعية بالتبرع</a></li>
+                        <li><a href="requests.html">طلبات الدم</a></li>
+                    </ul>
+                </div>
+                <div class="col-6 col-lg-2">
+                    <h6 class="fw-bold mb-3">الدعم والمساعدة</h6>
+                    <ul class="list-unstyled d-flex flex-column gap-2 small">
+                        <li><a href="faq.html">الأسئلة الشائعة</a></li>
+                        <li><a href="contact.html">اتصل بنا</a></li>
+                        <li><a href="#" data-bs-toggle="modal" data-bs-target="#authModal" onclick="switchAuthTab('register')">تسجيل كمتبرع</a></li>
+                        <li><a href="#" data-bs-toggle="modal" data-bs-target="#authModal" onclick="switchAuthTab('register')">تسجيل مستشفى</a></li>
+                    </ul>
+                </div>
+                <div class="col-lg-4">
+                    <h6 class="fw-bold mb-3">النشرة البريدية للطوارئ</h6>
+                    <p class="footer-text mb-3">اشترك لتصلك تنبيهات الحالات الحرجة وفصائل الدم النادرة المطلوبة.</p>
+                    <div class="input-group mb-3">
+                        <input type="email" class="form-control p-2" placeholder="بريدك الإلكتروني">
+                        <button class="btn btn-nabd" type="button">اشتراك</button>
+                    </div>
+                </div>
+            </div>
+            <hr class="border-secondary">
+            <div class="d-flex flex-column flex-sm-row justify-content-between align-items-center small">
+                <p class="footer-text mb-0">جميع الحقوق محفوظة © 2026 منصة نبض غزة.</p>
+                <p class="footer-text mb-0">صنع بـ <i class="fa-solid fa-heart text-primary-red"></i> لأجل غزة</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- MODAL: AUTHENTICATION (Login / Register) -->
+    <div class="modal fade" id="authModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 rounded-4 shadow-lg overflow-hidden">
+                <div class="modal-header border-0 bg-light p-3">
+                    <div class="d-flex w-100">
+                        <button class="auth-tab-btn active" id="tab-login-btn" onclick="switchAuthTab('login')">تسجيل الدخول</button>
+                        <button class="auth-tab-btn" id="tab-register-btn" onclick="switchAuthTab('register')">إنشاء حساب جديد</button>
+                    </div>
+                    <button type="button" class="btn-close ms-2" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body p-4">
+                    
+                    <!-- Login Form -->
+                    <div id="auth-login-form">
+                        <div class="btn-group w-100 mb-4" role="group">
+                            <input type="radio" class="btn-check" name="loginUserType" id="loginTypeDonor" checked onchange="toggleLoginType('donor')">
+                            <label class="btn btn-outline-danger py-2 fw-bold" for="loginTypeDonor"><i class="fa-solid fa-user me-1"></i> متبرع (فرد)</label>
+
+                            <input type="radio" class="btn-check" name="loginUserType" id="loginTypeHospital" onchange="toggleLoginType('hospital')">
+                            <label class="btn btn-outline-danger py-2 fw-bold" for="loginTypeHospital"><i class="fa-solid fa-hospital me-1"></i> مستشفى / مركز</label>
+                        </div>
+
+                        <form action="../backend/login_process.php" method="POST" id="loginFormElement">
+                            <div class="mb-3">
+                                <label class="form-label fw-bold small" id="login-identifier-label">رقم الهاتف أو البريد الإلكتروني للمتبرع</label>
+                                <input type="text" class="form-control p-3" name="identifier" id="login-identifier-input" required placeholder="059xxxxxxx">
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label fw-bold small">كلمة المرور</label>
+                                <input type="password" class="form-control p-3" name="password" required placeholder="••••••••">
+                            </div>
+                            <div class="text-start mb-3">
+                                <a href="#" onclick="toggleForgotPassword(true); return false;" class="text-danger text-decoration-none fw-bold small">
+                                    هل نسيت كلمة المرور؟
+                                </a>
+                            </div>
+                            <button type="submit" class="btn btn-nabd w-100 py-3 mb-2" id="login-submit-btn">دخول كـ متبرع</button>
+                        </form>
+
+                        <!-- صندوق استعادة كلمة المرور (3 خطوات متتابعة) -->
+                        <div id="forgotPasswordBox" class="d-none mt-3 pt-3 border-top">
+                            <h6 class="fw-bold text-center mb-3">نسيت كلمة المرور</h6>
+
+                            <!-- الخطوة 1: إدخال رقم الهاتف وإرسال الرمز -->
+                            <div id="reset-step-phone">
+                                <div class="mb-3">
+                                    <label class="form-label fw-bold small">رقم الهاتف</label>
+                                    <input type="tel" id="resetIdentifier" class="form-control p-2" dir="ltr" placeholder="059xxxxxxx">
+                                </div>
+                                <button type="button" onclick="sendResetOtp()" class="btn btn-nabd w-100 py-2 mb-2">
+                                    إرسال رمز التحقق
+                                </button>
+                            </div>
+
+                            <!-- الخطوة 2: إدخال رمز التحقق وتأكيده -->
+                            <div id="reset-step-otp" class="d-none">
+                                <div class="mb-3">
+                                    <label class="form-label fw-bold small">أدخل رمز التحقق المرسل إلى رقمك</label>
+                                    <input type="text" id="resetOtpInput" class="form-control p-2 text-center fw-bold" dir="ltr" maxlength="6">
+                                </div>
+                                <button type="button" onclick="verifyResetOtp()" class="btn btn-dark w-100 py-2 mb-2">
+                                    تحقق من الرمز
+                                </button>
+                                <button type="button" onclick="sendResetOtp()" class="btn btn-outline-danger w-100 py-2 mb-2 small fw-bold">
+                                    إعادة إرسال الرمز
+                                </button>
+                                <button type="button" onclick="backToResetPhoneStep()" class="btn btn-outline-secondary w-100 py-2 mb-2 small">
+                                    تغيير رقم الهاتف
+                                </button>
+                            </div>
+
+                            <!-- الخطوة 3: صفحة / شاشة إعادة تعيين كلمة المرور (تظهر فقط بعد نجاح التحقق) -->
+                            <div id="reset-step-password" class="d-none">
+                                <div class="alert alert-success py-2 small text-center mb-3">
+                                    تم التحقق من الرمز بنجاح، أدخل كلمة المرور الجديدة.
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label fw-bold small">كلمة المرور الجديدة</label>
+                                    <input type="password" id="resetNewPassword" class="form-control p-2" placeholder="أدخل كلمة المرور الجديدة">
+                                </div>
+                                <button type="button" onclick="submitResetPassword()" class="btn btn-nabd w-100 py-2 mb-2">
+                                    حفظ كلمة المرور الجديدة
+                                </button>
+                            </div>
+
+                            <div id="resetMsg" class="small mb-2 text-center"></div>
+                            <button type="button" onclick="toggleForgotPassword(false)" class="btn btn-light w-100 py-2 small">
+                                رجوع لتسجيل الدخول
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Register Form -->
+                    <div id="auth-register-form" style="display: none;">
+                        <div class="btn-group w-100 mb-4" role="group">
+                            <input type="radio" class="btn-check" name="userType" id="userTypeDonor" checked onchange="toggleRegisterType('donor')">
+                            <label class="btn btn-outline-danger py-2 fw-bold" for="userTypeDonor"><i class="fa-solid fa-user me-1"></i> متبرع (فرد)</label>
+
+                            <input type="radio" class="btn-check" name="userType" id="userTypeHospital" onchange="toggleRegisterType('hospital')">
+                            <label class="btn btn-outline-danger py-2 fw-bold" for="userTypeHospital"><i class="fa-solid fa-hospital me-1"></i> مستشفى / مركز</label>
+                        </div>
+
+                        <form action="../backend/register_process.php" method="POST">
+                            <div class="mb-3">
+                                <label class="form-label fw-bold small" id="name-label">الاسم الكامل للمتبرع</label>
+                                <input type="text" class="form-control p-3" name="fullname" required placeholder="أدخل الاسم">
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label fw-bold small">رقم الهاتف التواصل</label>
+                                <input type="tel" class="form-control p-3" name="phone" required placeholder="059xxxxxxx">
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label fw-bold small">البريد الإلكتروني</label>
+                                <input type="email" class="form-control p-3" name="email" dir="ltr" placeholder="example@email.com">
+                            </div>
+                            <div id="donor-fields" class="row g-2 mb-3">
+                                <div class="col-6">
+                                    <label class="form-label fw-bold small">فصيلة الدم</label>
+                                    <select class="form-select p-3" name="blood_type" dir="ltr">
+                                        <option>O+</option>
+                                        <option>O-</option>
+                                        <option>A+</option>
+                                        <option>A-</option>
+                                        <option>B+</option>
+                                        <option>B-</option>
+                                        <option>AB+</option>
+                                        <option>AB-</option>
+                                    </select>
+                                </div>
+                                <div class="col-6">
+                                    <label class="form-label fw-bold small">المحافظة</label>
+                                    <select class="form-select p-3" name="governorate">
+                                        <option>مدينة غزة</option>
+                                        <option>شمال غزة</option>
+                                        <option>الوسطى</option>
+                                        <option>خان يونس</option>
+                                        <option>رفح</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label fw-bold small">كلمة المرور</label>
+                                <input type="password" class="form-control p-3" name="password" required placeholder="••••••••">
+                            </div>
+                            <button type="submit" class="btn btn-nabd w-100 py-3">تأكيد التسجيل</button>
+                        </form>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: CREATE BLOOD REQUEST -->
+    <div class="modal fade" id="requestBloodModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 rounded-4 shadow-lg">
+                <div class="modal-header border-0 bg-light-red text-primary-red">
+                    <h5 class="modal-title fw-bold"><i class="fa-solid fa-square-plus me-2"></i> تقديم طلب دم عاجل</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <form onsubmit="handleCreateRequest(event)">
+                        <div class="mb-3">
+                            <label class="form-label fw-bold small">اسم المستشفى / المركز الطبي</label>
+                            <input type="text" class="form-control p-3" required placeholder="مثال: مستشفى الشفاء">
+                        </div>
+                        <div class="row g-2 mb-3">
+                            <div class="col-6">
+                                <label class="form-label fw-bold small">فصيلة الدم المطلوبة</label>
+                                <select class="form-select p-3" dir="ltr" required>
+                                    <option>O+</option>
+                                    <option>O-</option>
+                                    <option>A+</option>
+                                    <option>A-</option>
+                                    <option>B+</option>
+                                    <option>B-</option>
+                                    <option>AB+</option>
+                                    <option>AB-</option>
+                                </select>
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label fw-bold small">عدد الوحدات</label>
+                                <input type="number" class="form-control p-3" min="1" max="20" value="2" required>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-nabd w-100 py-3">نشر الطلب فوراً</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="script.js"></script>
+    <script>
+        let splashHideTimer = null;
+        let splashFadeTimer = null;
+        let resetOtpCode = '';
+        let verifiedResetPhone = '';
+        let resetOtpVerified = false;
+
+        function hideSplashNow() {
+            const splash = document.getElementById('splash-screen');
+            clearTimeout(splashHideTimer);
+            clearTimeout(splashFadeTimer);
+            if (!splash) return;
+            splash.classList.add('splash-hidden');
+            splash.style.setProperty('display', 'none', 'important');
+            splash.style.setProperty('visibility', 'hidden', 'important');
+            splash.style.setProperty('opacity', '0', 'important');
+        }
+
+        function showSplashOnce() {
+            const splash = document.getElementById('splash-screen');
+            if (!splash) return;
+            document.documentElement.classList.remove('hide-splash-initial');
+            splash.classList.remove('splash-hidden');
+            splash.style.setProperty('display', 'flex', 'important');
+            splash.style.setProperty('visibility', 'visible', 'important');
+            splash.style.setProperty('opacity', '1', 'important');
+
+            clearTimeout(splashHideTimer);
+            clearTimeout(splashFadeTimer);
+
+            splashHideTimer = setTimeout(() => {
+                splash.style.setProperty('opacity', '0', 'important');
+                splashFadeTimer = setTimeout(() => {
+                    hideSplashNow();
+                }, 800);
+            }, 2000);
+        }
+
+        function syncSplashOnVisit() {
+            const params = new URLSearchParams(window.location.search);
+            const triggeredFromOtherPage = params.get('splash') === '1' || sessionStorage.getItem('showSplash') === '1';
+
+            if (triggeredFromOtherPage) {
+                sessionStorage.removeItem('showSplash');
+                if (params.get('splash') === '1' && window.history && window.history.replaceState) {
+                    const cleanUrl = window.location.pathname + window.location.hash;
+                    window.history.replaceState({}, document.title, cleanUrl);
+                }
+                sessionStorage.setItem('nabd_splash_shown', 'true');
+                showSplashOnce();
+                return;
+            }
+
+            if (sessionStorage.getItem('nabd_splash_shown') === 'true') {
+                hideSplashNow();
+            } else {
+                sessionStorage.setItem('nabd_splash_shown', 'true');
+                showSplashOnce();
+            }
+        }
+
+        window.addEventListener('DOMContentLoaded', syncSplashOnVisit);
+        window.addEventListener('pageshow', syncSplashOnVisit);
+
+        function triggerSplash(e) {
+            if (e) e.preventDefault();
+            showSplashOnce();
+        }
+
+        function setResetStep(stepName) {
+            const stepPhone = document.getElementById('reset-step-phone');
+            const stepOtp = document.getElementById('reset-step-otp');
+            const stepPass = document.getElementById('reset-step-password');
+
+            if (stepPhone) stepPhone.classList.toggle('d-none', stepName !== 'phone');
+            if (stepOtp) stepOtp.classList.toggle('d-none', stepName !== 'otp');
+            if (stepPass) stepPass.classList.toggle('d-none', stepName !== 'password');
+        }
+
+        function toggleForgotPassword(show) {
+            const loginForm = document.getElementById('loginFormElement');
+            const resetBox = document.getElementById('forgotPasswordBox');
+            const msgBox = document.getElementById('resetMsg');
+            const otpInput = document.getElementById('resetOtpInput');
+            const passInput = document.getElementById('resetNewPassword');
+
+            if (msgBox) {
+                msgBox.textContent = '';
+                msgBox.className = 'small mb-2 text-center';
+            }
+
+            resetOtpCode = '';
+            verifiedResetPhone = '';
+            resetOtpVerified = false;
+            if (otpInput) otpInput.value = '';
+            if (passInput) passInput.value = '';
+            setResetStep('phone');
+
+            if (resetBox) {
+                resetBox.classList.toggle('d-none', !show);
+            }
+            if (loginForm) {
+                loginForm.classList.toggle('d-none', show);
+            }
+        }
+
+        function backToResetPhoneStep() {
+            const msgBox = document.getElementById('resetMsg');
+            const otpInput = document.getElementById('resetOtpInput');
+            resetOtpCode = '';
+            verifiedResetPhone = '';
+            resetOtpVerified = false;
+            if (otpInput) otpInput.value = '';
+            if (msgBox) {
+                msgBox.textContent = '';
+                msgBox.className = 'small mb-2 text-center';
+            }
+            setResetStep('phone');
+        }
+
+        function sendResetOtp() {
+            const phoneInput = document.getElementById('resetIdentifier');
+            const otpInput = document.getElementById('resetOtpInput');
+            const msgBox = document.getElementById('resetMsg');
+            const phone = phoneInput ? phoneInput.value.trim() : '';
+
+            if (!phone || phone.length < 7) {
+                if (msgBox) {
+                    msgBox.className = 'small mb-2 text-center text-danger fw-bold';
+                    msgBox.textContent = 'يرجى إدخال رقم هاتف صحيح أولاً.';
+                }
+                return;
+            }
+
+            resetOtpVerified = false;
+            verifiedResetPhone = '';
+            if (otpInput) otpInput.value = '';
+            resetOtpCode = String(Math.floor(100000 + Math.random() * 900000));
+
+            setResetStep('otp');
+            if (msgBox) {
+                msgBox.className = 'small mb-2 text-center text-success fw-bold';
+                msgBox.textContent = `تم إرسال رمز التحقق إلى الرقم ${phone} (رمز التجربة المحلي: ${resetOtpCode})`;
+            }
+        }
+
+        function verifyResetOtp() {
+            const phoneInput = document.getElementById('resetIdentifier');
+            const otpInput = document.getElementById('resetOtpInput');
+            const msgBox = document.getElementById('resetMsg');
+            const phone = phoneInput ? phoneInput.value.trim() : '';
+            const enteredCode = otpInput ? otpInput.value.trim() : '';
+
+            if (!resetOtpCode) {
+                if (msgBox) {
+                    msgBox.className = 'small mb-2 text-center text-danger fw-bold';
+                    msgBox.textContent = 'يرجى إرسال الرمز أولاً.';
+                }
+                return;
+            }
+
+            if (enteredCode === resetOtpCode && phone !== '') {
+                resetOtpVerified = true;
+                verifiedResetPhone = phone;
+                if (msgBox) {
+                    msgBox.textContent = '';
+                    msgBox.className = 'small mb-2 text-center';
+                }
+                setResetStep('password');
+            } else {
+                resetOtpVerified = false;
+                if (msgBox) {
+                    msgBox.className = 'small mb-2 text-center text-danger fw-bold';
+                    msgBox.textContent = 'رمز التحقق غير صحيح، حاول مرة أخرى.';
+                }
+            }
+        }
+
+        async function submitResetPassword() {
+            const identifierInput = document.getElementById('resetIdentifier');
+            const newPassInput = document.getElementById('resetNewPassword');
+            const msgBox = document.getElementById('resetMsg');
+            const isHospital = document.getElementById('loginTypeHospital')?.checked;
+            const userType = isHospital ? 'hospital' : 'donor';
+
+            const identifier = identifierInput ? identifierInput.value.trim() : '';
+            const newPassword = newPassInput ? newPassInput.value.trim() : '';
+
+            if (!resetOtpVerified || verifiedResetPhone !== identifier) {
+                msgBox.className = 'small mb-2 text-center text-danger fw-bold';
+                msgBox.textContent = 'يرجى التحقق من رمز الهاتف أولاً.';
+                setResetStep('phone');
+                return;
+            }
+
+            if (!newPassword) {
+                msgBox.className = 'small mb-2 text-center text-danger fw-bold';
+                msgBox.textContent = 'يرجى إدخال كلمة المرور الجديدة.';
+                return;
+            }
+
+            const formData = new FormData();
+            formData.append('identifier', identifier);
+            formData.append('new_password', newPassword);
+            formData.append('user_type', userType);
+
+            try {
+                const response = await fetch('../backend/reset_password.php', {
+                    method: 'POST',
+                    body: formData
+                });
+                const data = await response.json();
+
+                if (data.status === 'success') {
+                    msgBox.className = 'small mb-2 text-center text-success fw-bold';
+                    msgBox.textContent = data.message;
+                    if (identifierInput) identifierInput.value = '';
+                    if (newPassInput) newPassInput.value = '';
+                    setTimeout(() => toggleForgotPassword(false), 1500);
+                } else {
+                    msgBox.className = 'small mb-2 text-center text-danger fw-bold';
+                    msgBox.textContent = data.message || 'تعذر تحديث كلمة المرور.';
+                }
+            } catch (err) {
+                msgBox.className = 'small mb-2 text-center text-danger fw-bold';
+                msgBox.textContent = 'حدث خطأ أثناء الاتصال بالخادم.';
+            }
+        }
+
+        document.getElementById('authModal')?.addEventListener('hidden.bs.modal', function () {
+            toggleForgotPassword(false);
+        });
+    </script>
+</body>
+</html>
